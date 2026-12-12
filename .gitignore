@@ -1,0 +1,23 @@
+# CMake output (command line and Visual Studio)
+/build*/
+/out/
+
+# Machine-specific IDE files
+.vs/
+.vscode/
+*.code-workspace
+*.sln
+*.vcxproj*
+*.suo
+*.user
+
+# MSVC build artefacts
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.pch
+*.exp
