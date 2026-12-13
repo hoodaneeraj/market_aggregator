@@ -36,16 +36,21 @@ target_link_libraries(market_data_demo
 include(CTest)
 
 if(BUILD_TESTING)
+    find_package(Threads REQUIRED)
+
     add_executable(market_data_tests
         tests/market_data_tests.cpp
     )
 
     target_link_libraries(market_data_tests
-        PRIVATE market_data_core
+        PRIVATE market_data_core Threads::Threads
     )
 
-    add_test(
-        NAME market_data_tests
-        COMMAND market_data_tests
+    foreach(test_case IN ITEMS
+        independent_winners winner_replacement instrument_isolation
+        invalid_updates stale_updates tied_prices concurrent_updates
     )
+        add_test(NAME ${test_case} COMMAND market_data_tests ${test_case})
+    endforeach()
+    set_tests_properties(concurrent_updates PROPERTIES TIMEOUT 30)
 endif()

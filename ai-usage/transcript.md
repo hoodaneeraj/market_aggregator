@@ -312,3 +312,130 @@ Equal prices retain the first encountered source. Because this is an `unordered_
 **Verified:** build succeeded without warnings; temporary checks passed for independent winners, timestamps, instrument isolation, winner replacement and crossed aggregates. Existing CTest passed **1/1**, but still only tests construction.
 
 No source changes made. Recorded the review in the transcript; nothing staged, committed or pushed.
+
+## main.cpp compilation check
+
+### User prompt
+
+Check main for compilation
+
+### Assistant progress response
+
+I’ll inspect `main.cpp` and build the project to check for compilation or linking errors.
+
+### Assistant final response
+
+Compilation fails at [main.cpp:1](C:/interview_assignments/market-data-aggregator/src/main.cpp:1). Replace:
+
+```cpp
+#include "include\market_data\market_data_aggregator.h"
+```
+
+with:
+
+```cpp
+#include "market_data/market_data_aggregator.h"
+```
+
+CMake already adds `include/` to the header search path.
+
+With this correction in a temporary copy, `main` **compiled, linked and ran successfully** using MSVC C++17, with no warnings.
+
+Your source remains unchanged. Recorded the check in the transcript; nothing staged, committed or pushed.
+
+## Configure VS Code for MSVC
+
+### User prompt
+
+fix my environment to use MS compiler not gcc
+
+### Assistant progress response
+
+I’ll check which compiler CMake and VS Code are selecting, then configure this project to use MSVC.
+
+### Assistant clarification
+
+CMake already uses MSVC, but VS Code still has GCC debug configurations and single-file build tasks. Your original instructions prohibited editing `.vscode/tasks.json` and `launch.json`. May I now replace this project’s entries with an MSVC CMake build task and a debugger launch for `build/market_data_demo.exe`?
+
+### User answer
+
+Yes—update the project’s build/debug configuration
+
+### Assistant progress responses
+
+The CMake cache already selects MSVC x64. The problem is in VS Code: it still offers GCC debugging and “build active file” tasks that don’t build the whole project. I’ll replace those project entries with a CMake build task, a Windows debugger launch, and an MSVC terminal profile.
+
+The saved build task now invokes MSVC x64 successfully. CTest passes 1/1, and the demo runs. I also verified that the new terminal profile finds `cl.exe` with an x64 target. These settings are local to the project and ignored by Git.
+
+### Assistant final response
+
+Configured the project’s VS Code build, debugger, IntelliSense and terminal profile for **MSVC x64**.
+
+Open `C:\interview_assignments\market-data-aggregator` as your VS Code folder, then reload the window:
+
+- **Ctrl+Shift+B:** configure and build the whole project with MSVC.
+- **F5:** build and debug `market_data_demo.exe` with Microsoft’s debugger.
+- **New terminal:** starts the MSVC x64 developer environment.
+
+Verified the saved build command, compiler selection, demo execution and **1/1 passing test**. The debugger configuration was updated but not exercised interactively.
+
+Settings are in the ignored `.vscode/` directory; previous build/debug files are backed up in `.vscode/before-msvc-fix/`. Transcript updated. Nothing staged, committed or pushed.
+
+## Automated API and concurrency tests
+
+### User prompt
+
+```text
+Follow AGENTS.md. Add automated tests for the existing MarketDataAggregator using the repository’s current C++17 test setup and CTest. The demo in main.cpp already gives the expected result; leave it unchanged.
+
+Test through the public API: processUpdate(), getAggregatedQuote(), and getAggregatedQuotes(). Use fixed synthetic quotes and explicit timestamps.
+
+Deterministic tests:
+1. Two sources quote the same instrument. Verify that the highest bid and lowest offer can come from different sources, and that each side carries the correct source ID and timestamp.
+2. The current best-bid source lowers its bid below a competitor’s. Verify that the competitor takes over. Test the equivalent case for the best-offer source raising its offer.
+3. Update GBPUSD and verify that EURUSD is unchanged. Verify that an unknown instrument returns std::nullopt.
+4. Reject invalid updates, including empty identifiers, non-positive or non-finite prices, and bid above offer. Verify that a newer invalid update does not replace the last valid quote.
+5. Reject older and equal timestamps for the same source and instrument. Verify that the stored result is unchanged.
+6. Test equal best prices across sources. Assert the prices, not which source wins the tie.
+
+Concurrency test:
+- Run two writers and one reader against the same aggregator instance. Use a fixed batch of updates per writer with increasing timestamps and coordinate the worker start using C++17 facilities. Don’t rely on sleeps.
+- Have the reader check snapshots while the writer tasks are active. For any quote it checks, verify that each reported price, source ID and timestamp match a quote submitted for that instrument. Don’t assume a particular interleaving or that both sides come from the same update.
+- Wait for all workers, surface any worker failures in the test, and verify the exact final aggregate. Treat this as a concurrency smoke test, not proof that the implementation is race-free.
+
+Keep the tests small and readable. Reuse the current test framework or runner; don’t add a dependency. Make sure checks fail in Release builds too, rather than relying on plain assert(). Change CMake only if needed to register or link the tests. If a test reveals a production bug, report it rather than silently changing the aggregator.
+
+Build the project, run CTest with --output-on-failure, and report the files changed, test cases added, and actual build and test results.
+```
+
+### Assistant progress responses
+
+I’ll read `AGENTS.md` and the current test runner, then add the API tests and a coordinated concurrency smoke test. I’ll leave the demo and aggregator unchanged, and verify that the checks work in both Debug and Release builds.
+
+The current tests use a plain executable, so I’ll keep that runner and register seven named cases with CTest. The concurrency test will pause both writers after their first update until the reader has checked a non-empty snapshot, then let all three proceed. That ensures the reader runs while writer tasks are active, without using sleeps.
+
+All seven Debug tests pass. I’m checking Release next, along with the concurrency test’s failure path, to confirm that failed checks return a nonzero exit code and worker errors don’t leave another worker waiting.
+
+Debug and Release both pass all seven tests. In a temporary test copy, I also injected a failed check, a writer failure and a reader failure; all three returned exit code 1 without hanging, including with `NDEBUG` enabled. No production bug surfaced, and the demo and aggregator are unchanged.
+
+### Assistant final response
+
+Added seven named CTest cases:
+
+1. Independent bid/offer winners, including source IDs and timestamps.
+2. Winner replacement when the best bid falls or best offer rises.
+3. Instrument isolation and unknown-instrument lookup.
+4. Thirteen invalid-update variants, preserving the last valid quote.
+5. Older/equal timestamp rejection without changing stored results.
+6. Equal-price ties without assuming a winning source.
+7. Two writers and one snapshot reader, with coordinated startup, failure propagation and exact final aggregates.
+
+Files changed:
+
+- [tests/market_data_tests.cpp](C:/interview_assignments/market-data-aggregator/tests/market_data_tests.cpp): tests and the existing runner expanded; checks remain active in Release.
+- [CMakeLists.txt](C:/interview_assignments/market-data-aggregator/CMakeLists.txt): test registration, native thread linkage and concurrency timeout.
+- [ai-usage/transcript.md](C:/interview_assignments/market-data-aggregator/ai-usage/transcript.md): prompt and responses recorded.
+
+**MSVC x64 results:** Debug and Release builds succeeded; CTest passed **7/7 in each configuration**, using `--output-on-failure`. No compiler warnings. Temporary failure probes confirmed failed checks and worker exceptions return exit code 1 without hanging in Release.
+
+No production bugs were found by these tests. The demo and aggregator were left unchanged. The concurrency test is a smoke test, not proof of race freedom. Git reported only line-ending conversion notices; nothing staged, committed or pushed.
