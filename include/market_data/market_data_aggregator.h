@@ -11,14 +11,15 @@ class MarketDataAggregator {
         mutable std::mutex mutex_;
         LatestQuotes m_latestQuotes;
         AggregatedQuotes m_aggQuotes;
-        static AggregatedQuote calculateAggregate();
+        static AggregatedQuote calculateAggregate(const InstrumentId &id, 
+            const std::unordered_map<SourceId, Quote> &sourceQuote); 
 
     public:
         MarketDataAggregator() = default;
         bool processUpdate(const QuoteUpdate & update);
-        std::optional<AggregatedQuote> getAggregatedQuote(const InstrumentId & id);
+        std::optional<AggregatedQuote> getAggregatedQuote(const InstrumentId & id) const;
         [[nodiscard]]
-        const AggregatedQuotes & getAggregatedQuotes() const; 
+        AggregatedQuotes getAggregatedQuotes() const; 
 
 };
 
