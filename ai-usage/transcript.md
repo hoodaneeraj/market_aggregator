@@ -439,3 +439,151 @@ Files changed:
 **MSVC x64 results:** Debug and Release builds succeeded; CTest passed **7/7 in each configuration**, using `--output-on-failure`. No compiler warnings. Temporary failure probes confirmed failed checks and worker exceptions return exit code 1 without hanging in Release.
 
 No production bugs were found by these tests. The demo and aggregator were left unchanged. The concurrency test is a smoke test, not proof of race freedom. Git reported only line-ending conversion notices; nothing staged, committed or pushed.
+
+## README review
+
+### User prompt
+
+Please review my Readme.md
+
+### Assistant progress responses
+
+I’ll review the README against the current code and build setup, then report any inaccuracies or missing instructions without changing it.
+
+The root README still describes the old scaffold. The newer build guide appears to be in `ai-usage/README.md`. I’ll review both, check the links, and verify the newer NMake build instructions.
+
+### User follow-up
+
+my bad moved to the README.md to the correct location , review it please
+
+### Assistant progress response
+
+I’ll reread the root README and check its links and instructions now that you’ve moved it.
+
+### User follow-up
+
+moved to the README.md to the correct location , review it please
+
+### Assistant progress response
+
+I’ll check the saved root README again and review that version.
+
+### Assistant final response
+
+Two items to fix:
+
+1. **Broken design link** at [README.md:42](C:/interview_assignments/market-data-aggregator/README.md:42). The file is `docs/design.md`, not `DESIGN.md`. Use:
+   ```markdown
+   [Design](docs/design.md)
+   ```
+
+2. **AI disclosure was removed when the file was moved.** `ai-usage/README.md` is now deleted. Restore its short disclosure, or add equivalent wording to the root README: prompts and responses are recorded, and the transcript remains incomplete. Link directly to `ai-usage/transcript.md` and `ai-usage/review-notes.md`.
+
+Also add your actual time spent before submission, as requested in the original checklist.
+
+The remaining content is clear and appropriately concise. **I verified the documented NMake Release commands:** build succeeded, the demo output matched exactly, and **7/7 tests passed**, with no compiler warnings.
+
+README unchanged; review recorded in the transcript. Nothing staged, committed or pushed.
+
+## Consolidate README documentation
+
+### User prompt
+
+moved design.md to top level , why do we need a separate readme for ai-usage , lets keep only one readme
+
+### Assistant progress response
+
+One README is enough. I’ll put the AI disclosure in the root README and check the link to the moved design document.
+
+### Assistant final response
+
+A separate AI README isn’t needed. Updated the root [README.md](C:/interview_assignments/market-data-aggregator/README.md) with:
+
+- A short AI disclosure linking to the transcript and review notes.
+- The corrected link to top-level `design.md`, matching its filename case.
+
+Kept one README. Recorded this exchange; nothing staged, committed or pushed.
+
+## Design document review
+
+### User prompt
+
+Review my Design.md please
+
+### Assistant progress response
+
+I’ll review `design.md` against the implementation and tests, focusing on accuracy and keeping the documentation proportionate to the assignment.
+
+### Assistant final response
+
+The design accurately describes the implementation. **No substantive discrepancies found.** The update ordering, independent winners, timestamp rules, locking, copied snapshots and exception-safety limitation all match the code.
+
+Two small improvements:
+
+1. **Clarify the scope wording** at [design.md:5](C:/interview_assignments/market-data-aggregator/design.md:5). “There is no live data feed simulation” is confusing because the demo does simulate sources. Prefer:
+   > Everything runs in one C++17 program using fixed synthetic quotes; no live market-data feed is connected.
+
+2. **Mention snapshot cost** at [design.md:56](C:/interview_assignments/market-data-aggregator/design.md:56). One short sentence would complete the performance explanation:
+   > Copying all aggregates takes O(I) time while holding the mutex, where I is the number of instruments.
+
+The concurrency-test caveat and the distinction between releasing a lock and rolling back state are both accurate. I would keep the document at its current level of detail.
+
+No design or code changes made; review recorded in the transcript. Tests were not rerun for this documentation-only review. Nothing staged, committed or pushed.
+
+## Follow-up design wording review
+
+### User prompt
+
+removed the word simulation to avoid confusion and added performance line, review now
+
+### Assistant progress response
+
+I’ll check the saved wording and performance line against the code.
+
+### Assistant final response
+
+The scope wording is now clear: **“there is no live data feed.”**
+
+I don’t see the new snapshot-performance line in the saved [design.md](C:/interview_assignments/market-data-aggregator/design.md:56). It still documents O(S) aggregation, but not O(I) snapshot copying. That addition may still be unsaved.
+
+The rest remains consistent with the implementation. No document edits made; review recorded in the transcript.
+
+## Add snapshot-performance note
+
+### User prompt
+
+add the snapshot-performance line please
+
+### Assistant progress response
+
+I’ll add the snapshot-copying cost to the concurrent-access section.
+
+### Assistant final response
+
+Added to [design.md](C:/interview_assignments/market-data-aggregator/design.md:58):
+
+> Copying all aggregates takes O(I) time while holding the mutex, where I is the number of instruments.
+
+Recorded in the transcript. Nothing staged or committed.
+
+## README review for Visual Studio users
+
+### User prompt
+
+I have updated the README.md to clarify the build chain used and tooling , review it
+
+### Assistant progress response
+
+I’ll review the saved README’s build-chain and tooling explanation against the project configuration.
+
+### Assistant final response
+
+**No substantive issues found.** The sentence at [README.md:10](C:/interview_assignments/market-data-aggregator/README.md:10) now clearly establishes that this is a command-line workflow using Visual Studio’s C++ tools. An IDE walkthrough is unnecessary for that stated workflow.
+
+The prerequisites, x64 developer prompt, NMake Release build, executable path and CTest command are consistent. The expected output and seven-test count also match the project.
+
+Optionally, one sentence could make the build chain explicit:
+
+> CMake generates the build files, NMake invokes the MSVC compiler and linker, and CTest runs the tests.
+
+Otherwise, I would keep it as written. These commands previously passed with **7/7 tests**; no rerun was needed for this wording change. README unchanged; transcript updated.
